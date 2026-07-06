@@ -40,10 +40,13 @@ pub mod store_blob;
 pub mod store_gc;
 mod store_lock;
 pub mod sysres;
+#[cfg(feature = "surreal")]
+pub mod surreal;
 pub mod textcompress;
 #[cfg(feature = "crawl")]
 pub mod url;
 pub mod version;
+pub mod vector_store;
 pub mod watcher;
 #[cfg(feature = "crawl")]
 pub mod web;

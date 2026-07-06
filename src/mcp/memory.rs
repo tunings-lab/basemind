@@ -44,7 +44,9 @@ pub(super) async fn embed_query(state: &ServerState, text: &str) -> Result<Vec<f
 }
 
 #[cfg(any(feature = "memory", feature = "documents", feature = "code-search"))]
-pub(super) async fn lance_store(state: &ServerState) -> Result<Arc<crate::lance::LanceStore>, McpError> {
+pub(super) async fn lance_store(
+    state: &ServerState,
+) -> Result<Arc<dyn crate::vector_store::VectorStore>, McpError> {
     let preset = state.config.documents.embedding_preset.clone();
     let max_embed_threads = state.config.documents.embed_max_threads;
     state
@@ -67,15 +69,52 @@ pub(super) async fn lance_store(state: &ServerState) -> Result<Arc<crate::lance:
             // server runtime. Offload to a blocking thread so the inner runtime
             // owns its own thread.
             let model_for_open = model.clone();
-            tokio::task::spawn_blocking(move || crate::lance::LanceStore::open(&lance_dir, dim, &model_for_open))
-                .await
-                .map_err(|e| format!("lance open join: {e}"))?
-                .map(Arc::new)
-                .map_err(|e| format!("open LanceStore: {e}"))
+            let vector_cfg = state.config.vector.clone();
+            tokio::task::spawn_blocking(move || {
+                open_vector_store(&lance_dir, dim, &model_for_open, &vector_cfg)
+            })
+            .await
+            .map_err(|e| format!("vector store open join: {e}"))?
+            .map_err(|e| format!("open vector store: {e}"))
         })
         .await
         .cloned()
         .map_err(|e| McpError::internal_error(e.clone(), None))
+}
+
+/// Select and open the configured vector store backend.
+fn open_vector_store(
+    dir: &std::path::Path,
+    dim: u16,
+    embedding_model: &str,
+    cfg: &crate::config::VectorConfig,
+) -> Result<Arc<dyn crate::vector_store::VectorStore>, anyhow::Error> {
+    use crate::config::VectorBackend;
+    match cfg.backend {
+        VectorBackend::Lance => {
+            let store = crate::lance::LanceStore::open(dir, dim, embedding_model)?;
+            Ok(Arc::new(store))
+        }
+        #[cfg(feature = "surreal")]
+        VectorBackend::Surreal => {
+            let surreal_cfg = crate::surreal::SurrealConfig {
+                endpoint: cfg.surreal_endpoint.clone(),
+                namespace: cfg.surreal_namespace.clone(),
+                database: cfg.surreal_database.clone(),
+                username: cfg.surreal_username.clone(),
+                password: cfg.surreal_password.clone(),
+            };
+            let store = crate::surreal::SurrealStore::open(dir, dim, embedding_model, &surreal_cfg)?;
+            Ok(Arc::new(store))
+        }
+        #[cfg(not(feature = "surreal"))]
+        VectorBackend::Surreal => {
+            Err(anyhow::anyhow!(
+                "vector backend 'surreal' requires the 'surreal' cargo feature; \
+                 rebuild with --features surreal"
+            ))
+        }
+    }
 }
 
 #[cfg(feature = "memory")]

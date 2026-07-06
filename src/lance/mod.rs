@@ -969,3 +969,62 @@ mod tests {
         assert!(!keep.exists(), "a schema_ver bump should wipe the store");
     }
 }
+
+// ─── VectorStore trait implementation ───────────────────────────────────────
+// LanceStore already exposes the right methods with the right signatures; this
+// impl block just makes them satisfy the abstract trait so consumers can be
+// written against `Arc<dyn VectorStore>` and swap backends at config time.
+
+impl crate::vector_store::VectorStore for LanceStore {
+    fn dim(&self) -> u16 {
+        LanceStore::dim(self)
+    }
+
+    fn embedding_model(&self) -> &str {
+        LanceStore::embedding_model(self)
+    }
+
+    fn dir(&self) -> &Path {
+        LanceStore::dir(self)
+    }
+
+    fn replace_document(&self, scope: &str, path: &str, rows: Vec<DocumentRow>) -> Result<()> {
+        LanceStore::replace_document(self, scope, path, rows)
+    }
+
+    fn upsert_memory(&self, row: MemoryRow) -> Result<()> {
+        LanceStore::upsert_memory(self, row)
+    }
+
+    fn delete_memory(
+        &self,
+        scope: &str,
+        visibility: &str,
+        agent_id: &str,
+        key: &str,
+    ) -> Result<u64> {
+        LanceStore::delete_memory(self, scope, visibility, agent_id, key)
+    }
+
+    fn search_documents(
+        &self,
+        scope: &str,
+        query: Vec<f32>,
+        limit: usize,
+        mime_type_filter: Option<&str>,
+    ) -> Result<Vec<DocumentHit>> {
+        LanceStore::search_documents(self, scope, query, limit, mime_type_filter)
+    }
+
+    fn search_memory(
+        &self,
+        scope: &str,
+        visibility: &str,
+        agent_id: &str,
+        query: Vec<f32>,
+        limit: usize,
+        tag_filter: Option<&str>,
+    ) -> Result<Vec<MemoryHit>> {
+        LanceStore::search_memory(self, scope, visibility, agent_id, query, limit, tag_filter)
+    }
+}

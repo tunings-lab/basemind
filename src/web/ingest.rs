@@ -19,7 +19,8 @@ use xberg::chunking::{ChunkingConfig, chunk_text};
 
 use crate::config::DocumentsConfig;
 use crate::embeddings::SharedEmbedder;
-use crate::lance::{DocumentRow, LanceStore};
+use crate::lance::DocumentRow;
+use crate::vector_store::VectorStore;
 
 /// Outcome of indexing a single fetched page.
 #[derive(Debug, Clone)]
@@ -37,7 +38,7 @@ pub struct IndexedPage {
 /// chunking matches disk chunking — agents see consistent retrieval behaviour
 /// across both sources.
 pub fn index_page(
-    lance: &LanceStore,
+    lance: &dyn VectorStore,
     embedder: &Arc<SharedEmbedder>,
     documents_cfg: &DocumentsConfig,
     scope: &str,
@@ -79,7 +80,7 @@ pub fn index_page(
     let dim = embedder.dim();
     if lance.dim() != dim {
         return Err(anyhow!(
-            "LanceStore dim {} disagrees with embedder dim {}",
+            "vector store dim {} disagrees with embedder dim {}",
             lance.dim(),
             dim
         ));

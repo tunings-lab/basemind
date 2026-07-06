@@ -38,6 +38,12 @@ default = []
 # itself.
 intelligence = ["dep:xberg", "dep:lancedb", "dep:arrow-array", "dep:arrow-schema", "dep:futures"]
 
+# SurrealDB vector backend. When this feature is enabled alongside
+# `intelligence`, the SurrealStore adapter is compiled and the
+# `[vector] backend = "surreal"` config option becomes available.
+# LanceDB remains the default backend for backward compatibility.
+surreal = ["dep:surrealdb"]
+
 # Document tier: ingest PDFs, Office docs, emails, HTML, etc. via xberg,
 # plus the full RAG-supporting analysis stack (chunking, keywords, NER, layout,
 # OCR, summarization, redaction). `embeddings` already implies `chunking` and
@@ -177,6 +183,9 @@ lancedb = { version = "0.31", optional = true }
 # and `/proc/self/statm` (current, Linux). macOS current RSS uses the `mach2` crate below. Windows
 # falls back to `None`.
 libc = "0.2"
+# SurrealDB client for the surreal vector backend (feature-gated under `surreal`).
+# Uses the `protocol-http` feature for the HTTP engine (avoids WSL DNS issues with WS).
+surrealdb = { version = "3", optional = true, features = ["protocol-http"] }
 lru = "0.18.0"
 memchr = "2"
 notify = "8"
