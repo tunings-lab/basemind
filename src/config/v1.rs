@@ -28,6 +28,10 @@ pub struct ConfigV1 {
     pub comms: CommsConfig,
     #[serde(default)]
     pub crawl: CrawlConfig,
+    /// Vector store backend configuration. Selects between LanceDB (default)
+    /// and SurrealDB for document/memory vector storage.
+    #[serde(default)]
+    pub vector: VectorConfig,
     /// Visual / headless agent-shell presentation config. Consumed by the `shells` feature's
     /// visual launcher; the schema is stable regardless of feature gating.
     #[serde(default)]
@@ -344,8 +348,83 @@ impl ConfigV1 {
             memory: MemoryConfig::default(),
             comms: CommsConfig::default(),
             crawl: CrawlConfig::default(),
+            vector: VectorConfig::default(),
             shells: ShellsConfig::default(),
             llm: LlmConfig::default(),
         }
+    }
+}
+
+/// Vector store backend configuration.
+///
+/// ```toml
+/// [vector]
+/// backend = "surreal"           # "lance" (default) or "surreal"
+/// surreal_endpoint = "ws://localhost:8765"
+/// surreal_namespace = "basemind"
+/// surreal_database = "basemind"
+/// surreal_username = "root"
+/// surreal_password = "root"
+/// ```
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct VectorConfig {
+    /// Which vector backend to use. `"lance"` (LanceDB, default) or `"surreal"`
+    /// (SurrealDB — requires the `surreal` cargo feature).
+    #[serde(default)]
+    pub backend: VectorBackend,
+    /// SurrealDB connection endpoint. Only used when `backend = "surreal"`.
+    #[serde(default = "VectorConfig::default_endpoint")]
+    pub surreal_endpoint: String,
+    /// SurrealDB namespace. Only used when `backend = "surreal"`.
+    #[serde(default = "VectorConfig::default_namespace")]
+    pub surreal_namespace: String,
+    /// SurrealDB database name. Only used when `backend = "surreal"`.
+    #[serde(default = "VectorConfig::default_database")]
+    pub surreal_database: String,
+    /// SurrealDB username. Only used when `backend = "surreal"`.
+    #[serde(default = "VectorConfig::default_username")]
+    pub surreal_username: String,
+    /// SurrealDB password. Only used when `backend = "surreal"`.
+    #[serde(default)]
+    pub surreal_password: String,
+}
+
+/// Which vector backend to use.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum VectorBackend {
+    /// LanceDB — the default local Arrow-based vector store.
+    #[default]
+    Lance,
+    /// SurrealDB — remote vector store with HNSW indexes.
+    Surreal,
+}
+
+impl Default for VectorConfig {
+    fn default() -> Self {
+        Self {
+            backend: VectorBackend::default(),
+            surreal_endpoint: Self::default_endpoint(),
+            surreal_namespace: Self::default_namespace(),
+            surreal_database: Self::default_database(),
+            surreal_username: Self::default_username(),
+            surreal_password: String::new(),
+        }
+    }
+}
+
+impl VectorConfig {
+    fn default_endpoint() -> String {
+        "http://127.0.0.1:8765".to_string()
+    }
+    fn default_namespace() -> String {
+        "basemind".to_string()
+    }
+    fn default_database() -> String {
+        "basemind".to_string()
+    }
+    fn default_username() -> String {
+        "root".to_string()
     }
 }

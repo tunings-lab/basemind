@@ -29,10 +29,13 @@ pub mod shells;
 pub mod store;
 pub mod store_blob;
 pub mod store_gc;
+#[cfg(feature = "surreal")]
+pub mod surreal;
 pub mod textcompress;
 #[cfg(feature = "crawl")]
 pub mod url;
 pub mod version;
+pub mod vector_store;
 pub mod watcher;
 #[cfg(feature = "crawl")]
 pub mod web;

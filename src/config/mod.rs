@@ -21,7 +21,7 @@ pub use layered::{ConfigLayers, LoadedConfig, defaults_only, merge_layers};
 pub use overrides::DocumentsCliOverrides;
 pub use shells::{ShellsConfig, TerminalChoice, VisualMode};
 pub use source::{ConfigSource, ProvenanceMap};
-pub use v1::{ConfigV1, CrawlConfig};
+pub use v1::{ConfigV1, CrawlConfig, VectorBackend, VectorConfig};
 
 pub type Config = ConfigV1;
 

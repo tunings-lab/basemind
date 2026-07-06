@@ -150,7 +150,7 @@
       }
     },
     "llm": {
-      "description": "Shared LLM configuration. Consumed by reranker-llm, ner-llm, summarization-llm,\nVLM OCR, and any future LLM-backed capability. Off by default — leaving\n`api_key` `Unset` short-circuits any LLM-backed feature.",
+      "description": "Shared LLM configuration. Consumed by reranker-llm, ner-llm, summarization-llm,\nVLM OCR, and any future LLM-backed capability. Off by default \u2014 leaving\n`api_key` `Unset` short-circuits any LLM-backed feature.",
       "$ref": "#/$defs/LlmConfig",
       "default": {
         "model": "",
@@ -160,6 +160,47 @@
         "timeout_secs": null,
         "max_retries": null,
         "max_tokens": null
+      }
+    },
+    "vector": {
+      "type": "object",
+      "description": "Vector store backend configuration. Selects between LanceDB (default) and SurrealDB for document/memory vector storage.",
+      "additionalProperties": false,
+      "properties": {
+        "backend": {
+          "type": "string",
+          "enum": [
+            "lance",
+            "surreal"
+          ],
+          "default": "lance",
+          "description": "Which vector backend to use. \"lance\" (LanceDB, default) or \"surreal\" (SurrealDB \u2014 requires the surreal cargo feature)."
+        },
+        "surreal_endpoint": {
+          "type": "string",
+          "default": "http://127.0.0.1:8765",
+          "description": "SurrealDB connection endpoint. Only used when backend = \"surreal\"."
+        },
+        "surreal_namespace": {
+          "type": "string",
+          "default": "basemind",
+          "description": "SurrealDB namespace. Only used when backend = \"surreal\"."
+        },
+        "surreal_database": {
+          "type": "string",
+          "default": "basemind",
+          "description": "SurrealDB database name. Only used when backend = \"surreal\"."
+        },
+        "surreal_username": {
+          "type": "string",
+          "default": "root",
+          "description": "SurrealDB username. Only used when backend = \"surreal\"."
+        },
+        "surreal_password": {
+          "type": "string",
+          "default": "",
+          "description": "SurrealDB password. Only used when backend = \"surreal\"."
+        }
       }
     }
   },
@@ -208,7 +249,7 @@
           "default": 2097152
         },
         "skip_submodules": {
-          "description": "When true (default), the scanner skips paths under any submodule root listed in\n`.gitmodules`. Set to false to recurse into submodule working trees — useful only\nif you want one combined index across the parent + its embedded repos.",
+          "description": "When true (default), the scanner skips paths under any submodule root listed in\n`.gitmodules`. Set to false to recurse into submodule working trees \u2014 useful only\nif you want one combined index across the parent + its embedded repos.",
           "type": "boolean",
           "default": true
         },
@@ -394,7 +435,7 @@
       "additionalProperties": false
     },
     "DocLanguageConfig": {
-      "description": "Language detection knobs for the document tier. Named `DocLanguageConfig` to\navoid colliding with the per-tree-sitter-language `LanguageConfig` (which is\nthe scanner's per-grammar override map).\n\nXberg drives language detection through the `whatlang` crate and reports\nISO 639-3 codes (three letters, e.g. `\"fra\"`, `\"deu\"`) — xberg's own\n`ExtractionResult.detected_languages` doc-comment mislabels them as ISO\n639-1 in rc.10, but the wrapper at `xberg::language_detection` normalises\nevery `whatlang` enum variant to its ISO 639-3 form. The `auto_detect`,\n`min_confidence`, and `detect_multiple` knobs map straight through to\nxberg's `LanguageDetectionConfig`. `preferred_languages` is reserved for\nfuture use — xberg rc.10 does not honor a preferred-language hint, so\nthe field is plumbed but inert today; we keep it on the schema so callers\ncan start populating it without a config break when support lands.",
+      "description": "Language detection knobs for the document tier. Named `DocLanguageConfig` to\navoid colliding with the per-tree-sitter-language `LanguageConfig` (which is\nthe scanner's per-grammar override map).\n\nXberg drives language detection through the `whatlang` crate and reports\nISO 639-3 codes (three letters, e.g. `\"fra\"`, `\"deu\"`) \u2014 xberg's own\n`ExtractionResult.detected_languages` doc-comment mislabels them as ISO\n639-1 in rc.10, but the wrapper at `xberg::language_detection` normalises\nevery `whatlang` enum variant to its ISO 639-3 form. The `auto_detect`,\n`min_confidence`, and `detect_multiple` knobs map straight through to\nxberg's `LanguageDetectionConfig`. `preferred_languages` is reserved for\nfuture use \u2014 xberg rc.10 does not honor a preferred-language hint, so\nthe field is plumbed but inert today; we keep it on the schema so callers\ncan start populating it without a config break when support lands.",
       "type": "object",
       "properties": {
         "auto_detect": {
@@ -403,7 +444,7 @@
           "default": true
         },
         "min_confidence": {
-          "description": "Minimum detector confidence (0.0–1.0). Detections below this threshold\nare dropped. Matches xberg's default of 0.8.",
+          "description": "Minimum detector confidence (0.0\u20131.0). Detections below this threshold\nare dropped. Matches xberg's default of 0.8.",
           "type": "number",
           "format": "double",
           "minimum": 0.0,
@@ -416,7 +457,7 @@
           "default": false
         },
         "preferred_languages": {
-          "description": "Reserved — accepts ISO 639-3 codes (e.g. `\"fra\"`, `\"deu\"`) for future use.\nXberg rc.10 does not honor a preferred-language hint, but the field\nis kept on the schema so users can populate it without a config break.",
+          "description": "Reserved \u2014 accepts ISO 639-3 codes (e.g. `\"fra\"`, `\"deu\"`) for future use.\nXberg rc.10 does not honor a preferred-language hint, but the field\nis kept on the schema so users can populate it without a config break.",
           "type": "array",
           "items": {
             "type": "string"
@@ -430,7 +471,7 @@
       "type": "object",
       "properties": {
         "enabled": {
-          "description": "Master switch — off by default; the reranker model download + per-query\nlatency means users should opt in explicitly.",
+          "description": "Master switch \u2014 off by default; the reranker model download + per-query\nlatency means users should opt in explicitly.",
           "type": "boolean",
           "default": false
         },
@@ -453,7 +494,7 @@
       "type": "object",
       "properties": {
         "enabled": {
-          "description": "Master switch — off by default; YAKE / RAKE add ingest-time CPU cost.\nMaps to `Some(KeywordConfig)` / `None` on `ExtractionConfig.keywords`;\nxberg's own `KeywordConfig` has no `enabled` field — gating is via\nthe wrapping `Option`.",
+          "description": "Master switch \u2014 off by default; YAKE / RAKE add ingest-time CPU cost.\nMaps to `Some(KeywordConfig)` / `None` on `ExtractionConfig.keywords`;\nxberg's own `KeywordConfig` has no `enabled` field \u2014 gating is via\nthe wrapping `Option`.",
           "type": "boolean",
           "default": false
         },
@@ -470,7 +511,7 @@
           "default": 10
         },
         "min_score": {
-          "description": "Minimum score threshold. Matches xberg's `KeywordConfig.min_score`\ndefault of 0.0 (i.e. surface every candidate). Score ranges differ\nbetween YAKE (lower = better) and RAKE (higher = better) — see\n`xberg::keywords::config::KeywordConfig.min_score`.",
+          "description": "Minimum score threshold. Matches xberg's `KeywordConfig.min_score`\ndefault of 0.0 (i.e. surface every candidate). Score ranges differ\nbetween YAKE (lower = better) and RAKE (higher = better) \u2014 see\n`xberg::keywords::config::KeywordConfig.min_score`.",
           "type": "number",
           "format": "float",
           "minimum": 0.0,
@@ -513,7 +554,7 @@
       "type": "object",
       "properties": {
         "enabled": {
-          "description": "Master switch — off by default; ONNX backend downloads gline-rs weights on\nfirst use, LLM backend costs API tokens. Maps to `Some(NerConfig)` /\n`None` on `ExtractionConfig.ner`.",
+          "description": "Master switch \u2014 off by default; ONNX backend downloads gline-rs weights on\nfirst use, LLM backend costs API tokens. Maps to `Some(NerConfig)` /\n`None` on `ExtractionConfig.ner`.",
           "type": "boolean",
           "default": false
         },
@@ -531,7 +572,7 @@
           "default": null
         },
         "categories": {
-          "description": "Categories to surface — matches xberg's `NerConfig.categories`.\nAccepted values are the lowercase forms `\"person\"`, `\"organization\"`,\n`\"location\"`, `\"date\"`, `\"time\"`, `\"money\"`, `\"percent\"`, `\"email\"`,\n`\"phone\"`, `\"url\"`; anything else becomes a `Custom(_)` category at the\nboundary. Empty means \"use the backend default\".",
+          "description": "Categories to surface \u2014 matches xberg's `NerConfig.categories`.\nAccepted values are the lowercase forms `\"person\"`, `\"organization\"`,\n`\"location\"`, `\"date\"`, `\"time\"`, `\"money\"`, `\"percent\"`, `\"email\"`,\n`\"phone\"`, `\"url\"`; anything else becomes a `Custom(_)` category at the\nboundary. Empty means \"use the backend default\".",
           "type": "array",
           "items": {
             "type": "string"
@@ -560,7 +601,7 @@
       "type": "object",
       "properties": {
         "enabled": {
-          "description": "Master switch — off by default. When true, the boundary code populates\n`ExtractionConfig.summarization`; the resulting `ExtractionResult.summary`\nsurfaces on `FileMapDoc.summary` and `DocumentSearchHit.summary`.",
+          "description": "Master switch \u2014 off by default. When true, the boundary code populates\n`ExtractionConfig.summarization`; the resulting `ExtractionResult.summary`\nsurfaces on `FileMapDoc.summary` and `DocumentSearchHit.summary`.",
           "type": "boolean",
           "default": false
         },
@@ -659,7 +700,7 @@
     "MemoryScopeStrategy": {
       "oneOf": [
         {
-          "description": "Use normalized `origin` remote URL when available, else fall back to the\nworkdir realpath. This is the recommended default — clones of the same\nrepo share memory across machines.",
+          "description": "Use normalized `origin` remote URL when available, else fall back to the\nworkdir realpath. This is the recommended default \u2014 clones of the same\nrepo share memory across machines.",
           "type": "string",
           "const": "git_remote_with_fallback"
         },
@@ -671,7 +712,7 @@
       ]
     },
     "Visibility": {
-      "description": "Memory tier selector. `group` (the default) is the shared, cross-agent tier — today's\nbehavior, with an empty owner segment. `individual` scopes the entry to the calling\nagent (owner = its `AgentId`), so two agents can keep private same-key entries.",
+      "description": "Memory tier selector. `group` (the default) is the shared, cross-agent tier \u2014 today's\nbehavior, with an empty owner segment. `individual` scopes the entry to the calling\nagent (owner = its `AgentId`), so two agents can keep private same-key entries.",
       "oneOf": [
         {
           "description": "Shared, cross-agent memory (owner segment is empty). The default.",
@@ -745,7 +786,7 @@
       "type": "object",
       "properties": {
         "respect_robots_txt": {
-          "description": "Honour `robots.txt` when fetching pages. Default `true`. Override only\nfor hosts you control — flipping this off violates `robots.txt`\ndirectives for every domain the crawler touches.",
+          "description": "Honour `robots.txt` when fetching pages. Default `true`. Override only\nfor hosts you control \u2014 flipping this off violates `robots.txt`\ndirectives for every domain the crawler touches.",
           "type": "boolean",
           "default": true
         },
@@ -777,7 +818,7 @@
           "default": "basemind/0.14.0 (+https://github.com/Goldziher/basemind)"
         },
         "allow_private_network": {
-          "description": "Allow crawling URLs that resolve to private, loopback, or link-local\naddresses (`127.0.0.0/8`, `10.0.0.0/8`, `169.254.0.0/16`, …). Default\n`false`: the engine rejects them with an SSRF-policy violation. Flip this\non only to scrape an internal docs server you control. (The\n`CRAWLBERG_ALLOW_PRIVATE_NETWORK` env var is honoured as a process-wide\noverride regardless of this setting.)",
+          "description": "Allow crawling URLs that resolve to private, loopback, or link-local\naddresses (`127.0.0.0/8`, `10.0.0.0/8`, `169.254.0.0/16`, \u2026). Default\n`false`: the engine rejects them with an SSRF-policy violation. Flip this\non only to scrape an internal docs server you control. (The\n`CRAWLBERG_ALLOW_PRIVATE_NETWORK` env var is honoured as a process-wide\noverride regardless of this setting.)",
           "type": "boolean",
           "default": false
         }
@@ -794,7 +835,7 @@
           "default": true
         },
         "visual": {
-          "description": "How a visual session is surfaced. Defaults to [`VisualMode::Current`] — a new tab in the\nterminal that is already open.",
+          "description": "How a visual session is surfaced. Defaults to [`VisualMode::Current`] \u2014 a new tab in the\nterminal that is already open.",
           "$ref": "#/$defs/VisualMode",
           "default": "current"
         },
@@ -831,7 +872,7 @@
       "description": "How a visual shell session is presented to the user.",
       "oneOf": [
         {
-          "description": "Open the session as a new tab in the terminal that is already open. The default — it keeps\nthe user's window layout intact.",
+          "description": "Open the session as a new tab in the terminal that is already open. The default \u2014 it keeps\nthe user's window layout intact.",
           "type": "string",
           "const": "current"
         },
@@ -912,17 +953,17 @@
       "type": "object",
       "properties": {
         "model": {
-          "description": "Combined provider/model string following liter-llm's routing format:\n`\"openai/gpt-4o\"`, `\"anthropic/claude-sonnet-4-20250514\"`,\n`\"groq/llama-3.1-70b-versatile\"`. Empty string ⇒ inert; every LLM-backed\nfeature treats an empty `model` as \"no LLM configured\".",
+          "description": "Combined provider/model string following liter-llm's routing format:\n`\"openai/gpt-4o\"`, `\"anthropic/claude-sonnet-4-20250514\"`,\n`\"groq/llama-3.1-70b-versatile\"`. Empty string \u21d2 inert; every LLM-backed\nfeature treats an empty `model` as \"no LLM configured\".",
           "type": "string",
           "default": ""
         },
         "api_key": {
-          "description": "API key — either a literal (discouraged; keeps secrets in version control)\nor an `{ env = \"OPENAI_API_KEY\" }` reference. `Unset` lets the underlying\nprovider SDK fall back to its standard environment variable lookup.",
+          "description": "API key \u2014 either a literal (discouraged; keeps secrets in version control)\nor an `{ env = \"OPENAI_API_KEY\" }` reference. `Unset` lets the underlying\nprovider SDK fall back to its standard environment variable lookup.",
           "$ref": "#/$defs/ApiKey",
           "default": null
         },
         "base_url": {
-          "description": "Override the provider base URL (for self-hosted vLLM, Azure OpenAI, …).",
+          "description": "Override the provider base URL (for self-hosted vLLM, Azure OpenAI, \u2026).",
           "type": [
             "string",
             "null"
@@ -972,14 +1013,14 @@
       "additionalProperties": false
     },
     "ApiKey": {
-      "description": "Tri-state API key wrapper. Serde-deserialised as `null` (`Unset`), a plain\nstring (`Literal`), or a `{ env = \"NAME\" }` table (`Env`).\n\n`Serialize` is implemented manually — the `Literal` variant NEVER emits its\ncleartext secret. It serialises to the marker string `\"<redacted>\"` so any\ndownstream pipeline that round-trips this enum through JSON / TOML (e.g.\nthe config validator at `src/config/mod.rs`) cannot leak credentials into\nlogs, snapshot tests, or error messages. Deserialisation is unchanged:\nloading a TOML config with a literal `api_key = \"sk-...\"` still produces\n`ApiKey::Literal(...)`. The redaction is one-way by design.",
+      "description": "Tri-state API key wrapper. Serde-deserialised as `null` (`Unset`), a plain\nstring (`Literal`), or a `{ env = \"NAME\" }` table (`Env`).\n\n`Serialize` is implemented manually \u2014 the `Literal` variant NEVER emits its\ncleartext secret. It serialises to the marker string `\"<redacted>\"` so any\ndownstream pipeline that round-trips this enum through JSON / TOML (e.g.\nthe config validator at `src/config/mod.rs`) cannot leak credentials into\nlogs, snapshot tests, or error messages. Deserialisation is unchanged:\nloading a TOML config with a literal `api_key = \"sk-...\"` still produces\n`ApiKey::Literal(...)`. The redaction is one-way by design.",
       "anyOf": [
         {
-          "description": "Literal value baked into config. Strongly discouraged for production —\n`Env` keeps secrets out of source control.",
+          "description": "Literal value baked into config. Strongly discouraged for production \u2014\n`Env` keeps secrets out of source control.",
           "type": "string"
         },
         {
-          "description": "`{ env = \"OPENAI_API_KEY\" }` — resolved at load time via `std::env::var`.",
+          "description": "`{ env = \"OPENAI_API_KEY\" }` \u2014 resolved at load time via `std::env::var`.",
           "type": "object",
           "properties": {
             "env": {
@@ -991,7 +1032,7 @@
           ]
         },
         {
-          "description": "Missing / `null` — every LLM-backed feature treats this as \"disabled\".",
+          "description": "Missing / `null` \u2014 every LLM-backed feature treats this as \"disabled\".",
           "type": "null"
         }
       ]

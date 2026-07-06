@@ -204,9 +204,10 @@ pub(crate) struct ServerState {
     /// NUL-free) or `"anon"` when unset/invalid. Group-tier writes ignore it.
     #[allow(dead_code)] // used by the memory feature tools
     pub(crate) agent_id: String,
-    /// LanceDB vector store. Lazy-init on first memory/document call.
+    /// Vector store (LanceDB or SurrealDB). Lazy-init on first memory/document call.
+    /// The concrete backend is selected at init time from `[vector] backend` config.
     #[cfg(any(feature = "memory", feature = "documents"))]
-    pub(crate) lance: tokio::sync::OnceCell<Arc<crate::lance::LanceStore>>,
+    pub(crate) lance: tokio::sync::OnceCell<Arc<dyn crate::vector_store::VectorStore>>,
     /// Shared embedding engine. Lazy-init on first embed call.
     #[cfg(feature = "intelligence")]
     pub(crate) embedder: tokio::sync::OnceCell<Arc<crate::embeddings::SharedEmbedder>>,
